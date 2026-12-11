@@ -13,7 +13,11 @@ import sys
 import time
 
 REPO = Path(__file__).resolve().parent
-ADAPTERS = {"codex": (".codex", "AGENTS.md"), "claude": (".claude", "CLAUDE.md")}
+ADAPTERS = {
+    "codex": (".codex", "AGENTS.md"),
+    "claude": (".claude", "CLAUDE.md"),
+    "antigravity": (".gemini/config", "GEMINI.md"),
+}
 
 
 def digest(data):

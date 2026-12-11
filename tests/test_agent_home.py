@@ -71,6 +71,30 @@ class InstallationTests(unittest.TestCase):
         self.assertFalse((self.home / ".claude/CLAUDE.md").exists())
         self.assertTrue((self.home / ".codex/skills/global/SKILL.md").exists())
 
+    def test_cli_install_antigravity_alongside_codex(self):
+        self.put("harnesses/antigravity/FRAGMENT.md", "antigravity-only")
+        self.put("machines/desktop/harnesses/antigravity/FRAGMENT.md", "desktop-and-antigravity")
+        resource = self.put("harnesses/antigravity/skills/custom/references/example.md", "a resource")
+        self.skill("harnesses/antigravity", "custom")
+
+        self.cli_install("codex", "antigravity")
+
+        config = self.home / ".gemini/config"
+        instructions = (config / "GEMINI.md").read_text(encoding="utf-8")
+        fragments = ("shared café", "antigravity-only", "desktop-only", "desktop-and-antigravity")
+        offsets = [instructions.index(fragment) for fragment in fragments]
+        self.assertEqual(offsets, sorted(offsets))
+        self.assertNotIn("codex-only", instructions)
+        self.assertTrue((config / "skills/global/SKILL.md").is_file())
+        self.assertTrue((config / "skills/local/SKILL.md").is_file())
+        self.assertTrue((config / "skills/custom/SKILL.md").is_file())
+        self.assertEqual((config / "skills/custom/references/example.md").read_bytes(),
+                         resource.read_bytes())
+        codex = (self.home / ".codex/AGENTS.md").read_text(encoding="utf-8")
+        self.assertNotIn("antigravity-only", codex)
+        self.assertFalse((self.home / ".codex/skills/custom").exists())
+        self.assertEqual(app.load_state(self.home)["harnesses"], ["codex", "antigravity"])
+
     def test_initial_backups_idempotence_and_non_destructive_uninstall(self):
         original = self.home / ".codex/AGENTS.md"
         original.parent.mkdir(parents=True)
@@ -424,7 +448,7 @@ class SyncTests(unittest.TestCase):
             with patch.object(app, "REPO", consumer), patch.dict(os.environ, env):
                 custom = root / "custom codex"
                 with patch.dict(os.environ, {"CODEX_HOME": str(custom)}):
-                    app.apply(home, "desktop", ["codex"])
+                    app.apply(home, "desktop", ["codex", "antigravity"])
                 # Simulate an installation made before destinations were persisted.
                 state = app.load_state(home)
                 del state["codex_home"]
@@ -437,6 +461,8 @@ class SyncTests(unittest.TestCase):
                     app.sync(home)
                 installed = custom / "AGENTS.md"
                 self.assertIn("after café", installed.read_text(encoding="utf-8"))
+                antigravity = home / ".gemini/config/GEMINI.md"
+                self.assertIn("after café", antigravity.read_text(encoding="utf-8"))
                 self.assertEqual(app.load_state(home)["codex_home"], str(custom))
                 self.assertFalse((home / ".codex").exists())
                 current = installed.read_bytes()
