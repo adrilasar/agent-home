@@ -43,6 +43,10 @@ def layers(machine, harness):
             REPO / "machines" / machine / "harnesses" / harness]
 
 
+def is_ignored_skill_path(relative):
+    return "__pycache__" in relative.parts or relative.suffix.casefold() in {".pyc", ".pyo"}
+
+
 def desired(home, machine, harnesses, codex_home):
     files = {}
     for harness in harnesses:
@@ -64,10 +68,13 @@ def desired(home, machine, harnesses, codex_home):
         files[str(root / name)] = ("\n\n".join(instructions) + "\n").encode()
         for skill in skills.values():
             for source in sorted(skill.rglob("*")):
+                relative = source.relative_to(skill)
+                if is_ignored_skill_path(relative):
+                    continue
                 if source.is_symlink():
                     raise ValueError(f"Symbolic link in skill: {source}")
                 if source.is_file():
-                    files[str(root / "skills" / skill.name / source.relative_to(skill))] = source.read_bytes()
+                    files[str(root / "skills" / skill.name / relative)] = source.read_bytes()
     return files
 
 
@@ -118,8 +125,9 @@ def apply(home, machine, harnesses, confirm=False):
             raise ValueError(f"Path contains a symbolic-link directory: {path}")
         current[target] = read(path)
         old = previous.get(target)
-        if old and (current[target] is None or digest(current[target]) != old["sha256"]):
-            raise ValueError(f"Local edit detected; copy it to the repository before continuing: {path}")
+        if old and not (target not in wanted and is_ignored_skill_path(path)):
+            if current[target] is None or digest(current[target]) != old["sha256"]:
+                raise ValueError(f"Local edit detected; copy it to the repository before continuing: {path}")
     if confirm and state:
         print(f"Current installation: {state['machine']}; {', '.join(state['harnesses'])}")
         print(f"Requested installation: {machine}; {', '.join(harnesses)}")
@@ -157,7 +165,7 @@ def apply(home, machine, harnesses, confirm=False):
                 write(Path(target), wanted[target])
             records[target] = {"sha256": digest(wanted[target])}
         else:
-            Path(target).unlink()
+            Path(target).unlink(missing_ok=True)
     state = {"repo": str(REPO), "machine": machine, "harnesses": harnesses, "files": records}
     if codex_home is not None:
         state["codex_home"] = codex_home
