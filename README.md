@@ -4,7 +4,7 @@ Sync global agent instructions and personal skills across computers and harnesse
 through Git. Particularly useful when running agents on remote development
 machines.
 
-![Common fragments and skills sync to both machines; each machine also receives its own fragment and skills.](assets/context-sync.svg)
+![On both the laptop and server, agent-home merges shared and machine-specific instructions into AGENTS.md and copies skills from both folders.](assets/context-sync.svg)
 
 ## Set up your repository
 
