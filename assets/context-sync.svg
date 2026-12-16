@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      viewBox="0 0 900 512" width="900" height="512" role="img" aria-labelledby="title description">
   <title id="title">How agent-home syncs a laptop and a remote server</title>
-  <desc id="description">On each machine, agent-home combines the shared instruction with a shell instruction in AGENTS.md and copies the shared review-code skill plus one machine-specific skill.</desc>
+  <desc id="description">Each machine combines the shared fragment and its own fragment in AGENTS.md and copies both shared and machine-specific skills.</desc>
 <metadata id="geist-font-license">
 Copyright (c) 2023 Vercel, in collaboration with basement.studio
 
@@ -106,7 +106,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .shared { color: #71d5ff }
     .laptop { color: #c6a5ff }
     .server { color: #ffbb78 }
-    .scope text, .result text, #common-row text { fill: currentColor }
+    .scope text, .result text, #shared-items text { fill: currentColor }
     .panel { fill: currentColor; fill-opacity: .08; stroke: currentColor; stroke-opacity: .4 }
     .wire { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
     .pulse { opacity: 0; stroke-width: 5; stroke-dasharray: 14 120 }
@@ -139,24 +139,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <path d="M0 0v-14h7l4 4h9V3H0Z M0-7h20"/>
     </g>
     <rect id="source" x="-132" width="264" height="92" rx="12"/>
-    <rect id="stripe" x="12" y="-25" width="388" height="39" rx="8"/>
+    <rect id="skill-highlight" x="244" y="-24" width="158" height="36" rx="7"/>
+    <rect id="fragment-highlight" x="36" y="-21" width="184" height="29" rx="3"/>
     <path id="branch" pathLength="100" d="M450 184v26q0 12-12 12h-96q-12 0-12 12v28"/>
     <path id="direct" pathLength="100" d="M166 184v78"/>
     <path id="arrow" d="M-6-6 0 0 6-6"/>
     <g id="machine">
       <rect width="412" height="208" rx="16" fill="#18181a" stroke="#343438"/>
       <path d="M0 58H412" stroke="#343438"/>
-      <text class="small" x="22" y="88">AGENTS.md</text>
-      <text class="small" x="253" y="88">Skills</text>
+      <path d="M25 74H210L230 94V185Q230 191 224 191H25Q19 191 19 185V80Q19 74 25 74Z"
+            fill="#232326" stroke="#525259"/>
+      <path d="M210 74V89Q210 94 215 94H230" fill="#343438" stroke="#525259"/>
+      <text x="35" y="102" font-weight="600" font-size="17">AGENTS.md</text>
+      <text x="253" y="102" font-weight="600" font-size="17">Skills</text>
     </g>
-    <g id="row">
-      <circle cx="26" cy="-6" r="4" fill="currentColor"/>
-      <use xlink:href="#folder" x="254" y="-1"/>
+    <g id="fragment">
+      <rect x="34" y="-21" width="4" height="29" fill="currentColor"/>
     </g>
-    <g id="common-row" class="shared">
-      <use xlink:href="#row"/>
-      <text x="41">Keep replies short.</text>
-      <text x="284" class="code">review-code</text>
+    <g id="shared-items" class="shared">
+      <use xlink:href="#fragment" y="137"/>
+      <text x="49" y="137">Shared fragment</text>
+      <use xlink:href="#folder" x="254" y="133"/>
+      <text class="code" x="284" y="134">Shared skill</text>
     </g>
   </defs>
 
@@ -224,13 +228,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </g>
     <text class="heading" x="66" y="37">Laptop</text>
     <g class="result">
-      <use xlink:href="#stripe" class="highlight shared" y="128"/>
-      <use xlink:href="#common-row" y="128"/>
-      <g class="laptop local" transform="translate(0 176)">
-        <use xlink:href="#stripe" class="highlight"/>
-        <use xlink:href="#row"/>
-        <text x="41">Use PowerShell.</text>
-        <text class="code" x="284">run-app</text>
+      <use xlink:href="#fragment-highlight" class="highlight shared" y="137"/>
+      <use xlink:href="#skill-highlight" class="highlight shared" y="134"/>
+      <use xlink:href="#shared-items"/>
+      <g class="laptop local">
+        <use xlink:href="#fragment-highlight" class="highlight" y="166"/>
+        <use xlink:href="#skill-highlight" class="highlight" y="176"/>
+        <use xlink:href="#fragment" y="166"/>
+        <text x="49" y="166">Laptop fragment</text>
+        <use xlink:href="#folder" x="254" y="175"/>
+        <text class="code" x="284" y="176">Laptop skill</text>
       </g>
     </g>
   </g>
@@ -242,13 +249,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </g>
     <text class="heading" x="66" y="37">Remote server</text>
     <g class="result">
-      <use xlink:href="#stripe" class="highlight shared" y="128"/>
-      <use xlink:href="#common-row" y="128"/>
-      <g class="server local" transform="translate(0 176)">
-        <use xlink:href="#stripe" class="highlight"/>
-        <use xlink:href="#row"/>
-        <text x="41">Use Bash.</text>
-        <text class="code" x="284">check-logs</text>
+      <use xlink:href="#fragment-highlight" class="highlight shared" y="137"/>
+      <use xlink:href="#skill-highlight" class="highlight shared" y="134"/>
+      <use xlink:href="#shared-items"/>
+      <g class="server local">
+        <use xlink:href="#fragment-highlight" class="highlight" y="166"/>
+        <use xlink:href="#skill-highlight" class="highlight" y="176"/>
+        <use xlink:href="#fragment" y="166"/>
+        <text x="49" y="166">Server fragment</text>
+        <use xlink:href="#folder" x="254" y="175"/>
+        <text class="code" x="284" y="176">Server skill</text>
       </g>
     </g>
   </g>
