@@ -161,6 +161,39 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual((self.home / ".agent-home/backups" / app.digest(str(original).encode())).read_bytes(),
                          b"skill predating agent-home")
 
+    def test_python_bytecode_caches_are_ignored_in_skills(self):
+        script = self.put("common/skills/global/scripts/helper.py", "print('ok')\n")
+        self.put("common/skills/global/scripts/__pycache__/helper.cpython-314.pyc", "bytecode")
+        self.put("common/skills/global/scripts/__pycache__/cache.tmp", "temp")
+        self.put("common/skills/global/stale.pyc", "bytecode")
+        self.put("common/skills/global/stale.pyo", "bytecode")
+
+        app.apply(self.home, "desktop", ["codex", "antigravity"])
+
+        for root in (self.home / ".codex", self.home / ".gemini/config"):
+            self.assertEqual((root / "skills/global/scripts/helper.py").read_bytes(), script.read_bytes())
+            self.assertFalse((root / "skills/global/scripts/__pycache__").exists())
+            self.assertFalse((root / "skills/global/stale.pyc").exists())
+            self.assertFalse((root / "skills/global/stale.pyo").exists())
+        managed = app.load_state(self.home)["files"]
+        self.assertFalse(any("__pycache__" in path or path.endswith((".pyc", ".pyo")) for path in managed))
+
+        # Previously managed .pyc entries are retired even if regenerated or already deleted.
+        changed_pyc = self.home / ".codex/skills/global/scripts/__pycache__/helper.cpython-314.pyc"
+        changed_pyc.parent.mkdir(parents=True, exist_ok=True)
+        changed_pyc.write_bytes(b"regenerated-pyc")
+        missing_pyc = self.home / ".gemini/config/skills/global/scripts/__pycache__/helper.cpython-314.pyc"
+        state = app.load_state(self.home)
+        state["files"][str(changed_pyc)] = {"sha256": app.digest(b"old-pyc")}
+        state["files"][str(missing_pyc)] = {"sha256": app.digest(b"old-pyc")}
+        (self.home / ".agent-home/state.json").write_text(json.dumps(state), encoding="utf-8")
+
+        app.apply(self.home, "desktop", ["codex", "antigravity"])
+        self.assertFalse(changed_pyc.exists())
+        updated = app.load_state(self.home)["files"]
+        self.assertNotIn(str(changed_pyc), updated)
+        self.assertNotIn(str(missing_pyc), updated)
+
     def test_collision_is_rejected_before_writing(self):
         self.skill("machines/desktop", "global")
         with self.assertRaisesRegex(ValueError, "Duplicate skill"):
